@@ -1,0 +1,24 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q *.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle testDebugUnitTest assembleDebug --stacktrace
+        working-directory: ChessAssistantOriginal
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apk-and-tests
+          path: |
+            ChessAssistantOriginal/app/build/outputs/apk/debug/*.apk
+            ChessAssistantOriginal/app/build/reports/tests/
